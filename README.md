@@ -1,80 +1,166 @@
-# LinkedIn API – Field Documentation
+# LinkedIn Data API – Documentation
 
-This repository contains **Markdown documentation** for the response fields returned by my LinkedIn API.
+**A reliable, professional LinkedIn data layer for real workflows.**
 
-The goal is to provide a single, easy-to-browse place where you can see:
+This documentation repository covers the response schemas, field availability, and practical usage patterns for a LinkedIn data API designed for:
 
-- Which fields are available in each endpoint
-- Which fields are commonly present vs optional / best-effort
-- How nested objects are structured
-- Example JSON payloads for each resource
+- **Lead enrichment** – enrich prospect data with professional context
+- **Recruiting & sourcing** – find and evaluate candidates at scale
+- **Sales intelligence** – research accounts, decision-makers, and buying signals
+- **Market research** – analyze companies, industries, and professional networks
 
-> Note: This repo only contains documentation (Markdown files).  
-> The actual API implementation and TypeScript types live in separate code repositories.
+> **Note:** This repo contains field-level documentation only. The API implementation and TypeScript types live in separate repositories.
 
 ---
 
-## Docs index
+## Quick Start
 
-Each document focuses on one part of the LinkedIn API.
+**New to the API?** Start here:
 
-### Profiles & people
+1. **[Getting Started Guide](./docs/getting-started.md)** – understand the API, authentication, and rate limits
+2. **[Use Case Guides](./docs/use-cases/)** – jump straight to your workflow (lead enrichment, recruiting, etc.)
+3. **[Endpoint Reference](./docs/)** – detailed field docs for each endpoint
 
-- [`docs/profile.md`](./docs/profile.md) – core profile / people information
-- [`docs/profile-activity.md`](./docs/profile-activity.md) – profile activity / feed items
-- [`docs/profile-enrichment.md`](./docs/profile-enrichment.md) – enriched profile data for lead gen / enrichment use cases
-- [`docs/profile-interests.md`](./docs/profile-interests.md) – interests, followed companies, influencers, etc.
-- [`docs/profile-relationships.md`](./docs/profile-relationships.md) – relationships between profiles
+**Just need field details?** Jump to the [Endpoint Index](#endpoint-index) below.
 
-### Companies & organizations
+---
 
-- [`docs/company.md`](./docs/company.md) – company profiles and related data
-- [`docs/group.md`](./docs/group.md) – LinkedIn groups
+## Use Case Guides
+
+These guides show how to combine endpoints to solve real problems:
+
+- **[Lead Enrichment](./docs/use-cases/lead-enrichment.md)** – enrich CRM records with LinkedIn profile data
+- **[Recruiting & Sourcing](./docs/use-cases/recruiting.md)** – find candidates, extract work history, verify credentials
+- **[Sales Intelligence](./docs/use-cases/sales-intel.md)** – research accounts, map org charts, identify decision-makers
+- **[Market Research](./docs/use-cases/market-research.md)** – analyze industries, track competitor hiring, monitor professional trends
+
+Each guide includes:
+- Which endpoints to use
+- Required vs optional fields
+- Example request flows
+- Common integration patterns
+
+---
+
+## Endpoint Index
+
+### Profiles & People
+
+- **[`profile.md`](./docs/profile.md)** – core profile information (name, headline, location, network stats)
+- **[`profile-enrichment.md`](./docs/profile-enrichment.md)** – detailed work history, education, certifications, skills
+- **[`profile-activity.md`](./docs/profile-activity.md)** – posts, shares, and engagement activity
+- **[`profile-interests.md`](./docs/profile-interests.md)** – followed companies, influencers, topics
+- **[`profile-relationships.md`](./docs/profile-relationships.md)** – connections, mutual connections, relationship signals
+
+### Companies & Organizations
+
+- **[`company.md`](./docs/company.md)** – company profiles, employee counts, industry classification, funding
+- **[`group.md`](./docs/group.md)** – LinkedIn groups (membership, activity)
 
 ### Jobs
 
-- [`docs/job.md`](./docs/job.md) – job postings and related metadata
+- **[`job.md`](./docs/job.md)** – job postings, application details, hiring signals
 
-### Content & ads
+### Content & Ads
 
-- [`docs/post.md`](./docs/post.md) – posts, comments, reactions, and media
-- [`docs/ad-library.md`](./docs/ad-library.md) – ad library entities
+- **[`post.md`](./docs/post.md)** – post content, comments, reactions, media
+- **[`ad-library.md`](./docs/ad-library.md)** – ad library entities (experimental)
 
 ### Search
 
-- [`docs/search.md`](./docs/search.md) – search result items (people, companies, jobs, etc.)
-- [`docs/search-metadata.md`](./docs/search-metadata.md) – metadata returned by search endpoints
+- **[`search.md`](./docs/search.md)** – search people, companies, jobs, posts, and more
+- **[`search-metadata.md`](./docs/search-metadata.md)** – location, industry, and filter metadata for search
 
 ---
 
-## How to use these docs
+## How to Use These Docs
 
-1. Identify which endpoint or resource you are using (profiles, jobs, companies, posts, search, etc.).
-2. Open the matching document from the index above.
-3. Use the field descriptions and example payloads to:
-   - Design your own DTOs / types (TypeScript, Go, etc.)
-   - Decide which fields can be treated as required vs optional
-   - Understand what data you can expect in real responses
+### For Integration Work
 
-Treat any field that is not explicitly marked as **core/always present** as optional in your own code.
+1. Start with a [use case guide](./docs/use-cases/) to understand the workflow
+2. Review the relevant endpoint docs to see field structures
+3. Check the **Example Responses** section in each endpoint doc
+4. Use the **Best Practices** section to handle edge cases (missing fields, privacy settings, etc.)
+
+### For Type Definitions
+
+If you're building client libraries or DTOs:
+
+1. Open the endpoint doc (e.g., [`profile.md`](./docs/profile.md))
+2. Review the **Response Schema** section for TypeScript-style type definitions
+3. Pay attention to fields marked as **Core** (always present) vs **Optional/Nullable**
+4. Use the **Field Descriptions** section to understand semantics and edge cases
+
+### For Quality Assurance
+
+When validating API responses:
+
+1. Compare actual responses to the **Example Responses** in each doc
+2. Check that **Core Fields** are always present
+3. Verify optional fields are handled gracefully when null/missing
+4. Report discrepancies by opening an Issue with a redacted response sample
 
 ---
 
-## Keeping the docs in sync
+## Field Availability & Privacy
 
-These documents are kept in sync with the production API and internal type definitions.
+LinkedIn profiles vary widely in completeness and visibility:
 
-When the API changes:
+- **Core fields** (name, headline, profile URL) are almost always present
+- **Contact info** (email, phone) is usually private
+- **Work history** depends on what users have added and made public
+- **Network data** (connections, followers) may be obfuscated for privacy
 
-- The corresponding `docs/*.md` file should be updated with:
-  - New or removed fields
-  - Updated notes on optionality
-  - Updated example JSON payloads
+**Always treat fields not marked as "Core" as optional in your code.**
 
-If you notice a mismatch between the docs and the real API responses, please open an Issue with:
+See the **Privacy-Dependent Fields** section in each endpoint doc for details.
 
+---
+
+## API Coverage
+
+This documentation covers:
+
+- ✅ Profile data (basic + enrichment)
+- ✅ Company profiles
+- ✅ Job postings
+- ✅ Search (people, companies, jobs, posts, etc.)
+- ✅ Post content & engagement
+- ⚠️ Ad library (experimental, limited coverage)
+- ⚠️ Groups (experimental)
+
+For features not covered here, check the main API documentation or contact support.
+
+---
+
+## Keeping Docs in Sync
+
+These docs are maintained alongside the production API. When the API changes:
+
+- New/removed fields are documented in the relevant `docs/*.md` file
+- Example payloads are updated to match real responses
+- Breaking changes are noted in the endpoint doc
+
+**Found a mismatch?** Open an Issue with:
 - The endpoint you called
 - A redacted example response
-- A brief note about what is different from the docs
+- A note about what differs from the docs
 
-This helps keep the field-level documentation accurate for everyone.
+This helps keep field-level documentation accurate for everyone.
+
+---
+
+## Contributing
+
+Improvements, clarifications, and corrections are welcome. Please:
+
+1. Open an Issue to discuss significant changes
+2. Keep additions aligned with existing doc structure
+3. Include example payloads for new fields
+4. Maintain clarity for developers (avoid marketing language)
+
+---
+
+## License
+
+This documentation is provided as-is for use with the LinkedIn Data API.
