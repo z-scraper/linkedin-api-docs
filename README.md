@@ -9,6 +9,10 @@ This documentation repository covers the response schemas, field availability, a
 - **Sales intelligence** – research accounts, decision-makers, and buying signals
 - **Market research** – analyze companies, industries, and professional networks
 
+> **Looking for a Proxycurl replacement?** Proxycurl shut down in 2025. This API covers the same LinkedIn data breadth — profiles, companies, jobs, posts, and ads — with one key and a consistent integration model.
+
+👉 **[Try LinkedIn Data API on RapidAPI](https://rapidapi.com/zscraper/api/linkedin-data-api8) — free tier available**
+
 > **Note:** This repo contains field-level documentation only. The API implementation and TypeScript types live in separate repositories.
 
 ---
