@@ -1,298 +1,51 @@
-# Profile API Documentation
+# Profiles & Enrichment
 
-Access comprehensive LinkedIn profile information including basic info, contact details, and network statistics.
+The LinkedIn Data API provides **18 profile endpoints** covering core profile data, contact information, and career enrichment. All profile endpoints follow the same identifier pattern.
 
-> ⚠️ **Note**: Profile data availability depends on user privacy settings, connection status, and LinkedIn Premium features. Only fields listed as **Core** should be treated as always present.
+> **Every profile endpoint requires one of these identifiers:** `username`, `url`, or `urn`. Provide exactly one.
 
----
+## Common identifiers
 
-## Query Parameters
-
-### Profile Info
-
-| Field                      | Type    | Required       | Description                                                 | Example                                        |
-| -------------------------- | ------- | -------------- | ----------------------------------------------------------- | ---------------------------------------------- |
-| `username`                 | string  | One required\* | LinkedIn username                                           | `"williamhgates"`                              |
-| `url`                      | string  | One required\* | Full LinkedIn profile URL                                   | `"https://www.linkedin.com/in/williamhgates/"` |
-| `includeAdditionalSummary` | boolean | No             | Include experiences, education in response (default: false) | `true`                                         |
-
-\* **Exactly one** of these identifiers must be provided.
-
-### Profile Contact Info
-
-| Field      | Type   | Required       | Description               | Example                                        |
-| ---------- | ------ | -------------- | ------------------------- | ---------------------------------------------- |
-| `username` | string | One required\* | LinkedIn username         | `"williamhgates"`                              |
-| `url`      | string | One required\* | Full LinkedIn profile URL | `"https://www.linkedin.com/in/williamhgates/"` |
-
-\* **Exactly one** of these identifiers must be provided.
-
-### Profile Network
-
-| Field      | Type   | Required       | Description               | Example                                        |
-| ---------- | ------ | -------------- | ------------------------- | ---------------------------------------------- |
-| `username` | string | One required\* | LinkedIn username         | `"williamhgates"`                              |
-| `url`      | string | One required\* | Full LinkedIn profile URL | `"https://www.linkedin.com/in/williamhgates/"` |
-
-\* **Exactly one** of these identifiers must be provided.
+| Parameter | Type | Description |
+|-----------|------|-------------|
+| `username` | string | LinkedIn username from the profile URL (e.g. `williamhgates`) |
+| `url` | string | Full LinkedIn profile URL (e.g. `https://www.linkedin.com/in/williamhgates`) |
+| `urn` | string | LinkedIn profile URN (e.g. `urn:li:fsd_profile:ACoAAA8BYqEBCGLg_vT_ca6mMEqkpp9nVffJ3hc`) |
 
 ---
 
-## Response Schemas
+## `GET /profile`
 
-### Profile Info (`IExtractedProfile`)
+Get a full LinkedIn profile — headline, location, network size, and rich career data — to enrich a lead in a single call.
 
-**Core Fields**:
+**Query Parameters**
 
-```typescript
-{
-  id: string;                    // Profile ID
-  urn: string;                   // Profile URN
-  username: string;              // LinkedIn username
-  firstName: string;             // First name
-  lastName: string;              // Last name
-  createdAt: string;             // Profile creation date (ISO 8601)
-  headline: string;              // Professional headline
-  isPremium: boolean;            // Premium subscriber status
-  isInfluencer: boolean;         // LinkedIn Influencer status
-  isCreator: boolean;            // LinkedIn Creator status
-  isEmailRequired: boolean;      // Email required for InMail
-  isHiring: boolean;             // Hiring badge status
-  isOpenToWork: boolean;         // Open to work badge status
-  avatar: ProfilePicture;        // Profile picture
-  covers: ProfilePicture[];      // Cover images
-  background: ProfilePicture;    // Background image
-  badges: string;                // Badges text (e.g., "Top Voice")
-  supportedLocales: Locale[];    // Supported language/country pairs
-  primaryLocale: Locale;         // Primary language/country
-  hashtags: string[];            // Featured hashtags
-}
-```
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username (e.g. `williamhgates`) |
+| `url` | string | one of | Profile URL (e.g. `https://www.linkedin.com/in/williamhgates`) |
+| `urn` | string | one of | Profile URN (e.g. `urn:li:fsd_profile:ACoAAA8BYqEKSGLg_via6WMEqkpp9nVffJ3S`) |
 
-**Optional/Nullable Fields**:
-
-```typescript
-{
-  birthday?: Date | null;              // Birthday (privacy-dependent)
-  location?: Location | null;          // Geographic location
-  privacySettings?: PrivacySettings | null; // Privacy configuration
-  website?: string | null;             // Personal website
-  pronouns?: string | null;            // Preferred pronouns
-  status?: string | null;              // Current status message
-  additionalSummary?: AdditionalSummary; // Experiences, education (if requested)
-  network?: Network;                   // Connection/follower counts
-}
-```
-
-### Profile Picture Structure
-
-```typescript
-{
-  original: Image[] | null;      // Original uploaded image
-  display: Image[];              // Display versions (multiple resolutions)
-  isGeneratedOrModifiedByAI: boolean; // AI-generated/modified flag
-}
-```
-
-### Profile Location
-
-```typescript
-{
-  countryName: string; // Full country name
-  countryCode: string; // ISO country code (e.g., "US")
-  locationName: string; // Full location (e.g., "Seattle, Washington, United States")
-  locationShortName: string; // Short form (e.g., "Seattle, Washington")
-  countryUrn: string; // Country URN
-  locationUrn: string; // Location URN
-}
-```
-
-### Privacy Settings
-
-```typescript
-{
-  isFollowButtonEnabled: boolean; // Follow button visibility
-  isFullLastNameVisible: boolean; // Last name privacy
-  requiresReferralToConnect: boolean; // Connection restrictions
-  isProfilePublic: boolean; // Public profile status
-  formerNameVisibility: string; // Former name visibility level
-  profileViewMode: string; // Who can see profile viewers
-  readReceiptEnabled: boolean; // Message read receipts
-  typingIndicatorEnabled: boolean; // Typing indicator in messages
-  broadcastProfileChanges: boolean; // Broadcast updates to network
-  isOpenProfile: boolean; // Open profile status
-  profilePictureVisibility: string; // Profile picture visibility
-  publicProfilePictureVisibility: string; // Public profile picture visibility
-  namePronunciationVisibility: string; // Name pronunciation visibility
-  pronounVisibility: string; // Pronoun visibility
-}
-```
-
-### Locale
-
-```typescript
-{
-  country: string; // Country code (e.g., "US")
-  language: string; // Language code (e.g., "en")
-}
-```
-
-### Profile Contact Info (`IExtractedProfileContactInfo`)
-
-**Core Fields**:
-
-```typescript
-{
-  urn: string;                   // Profile URN
-  username: string;              // LinkedIn username
-  firstName: string;             // First name
-  lastName: string;              // Last name
-  address: string;               // Full address
-  phoneNumbers: PhoneNumber[];   // Phone numbers
-  messengers: Messenger[];       // Messenger handles
-  websites: Website[];           // Personal websites
-  birthday: Date;                // Birthday information
-}
-```
-
-**Nullable Fields**:
-
-```typescript
-{
-  emailAddress: string | null; // Email (often hidden for privacy)
-}
-```
-
-### Phone Number
-
-```typescript
-{
-  phoneNumber: string; // Phone number
-  type: string; // Type (e.g., "MOBILE", "WORK")
-}
-```
-
-### Messenger
-
-```typescript
-{
-  username: string; // Messenger username/handle
-  platform: string; // Platform (e.g., "SKYPE", "WECHAT")
-}
-```
-
-### Website
-
-```typescript
-{
-  url: string; // Website URL
-  category: string; // Category (e.g., "BLOG", "PORTFOLIO", "COMPANY")
-}
-```
-
-### Profile Network (`IExtractedProfileNetwork`)
-
-**Core Fields**:
-
-```typescript
-{
-  totalConnections: number; // Total connection count
-  totalFollowers: number; // Total follower count
-}
-```
-
----
-
-## Field Descriptions
-
-### Profile Info Fields
-
-- **id**: Numeric profile identifier
-- **urn**: Full LinkedIn URN for API operations
-- **username**: URL-friendly username (from `linkedin.com/in/{username}`)
-- **createdAt**: When profile was created on LinkedIn
-- **headline**: Professional tagline (max ~220 characters)
-- **isPremium**: True for Premium, Premium Career, or Sales Navigator subscribers
-- **isInfluencer**: True for LinkedIn Influencers (invitation-only program)
-- **isCreator**: True for LinkedIn Creator mode users
-- **isHiring**: True when user displays "Hiring" badge
-- **isOpenToWork**: True when user displays "Open to Work" badge
-- **badges**: Text representation of badges (e.g., "Top Voice")
-- **hashtags**: Featured hashtags on profile (max 5)
-- **supportedLocales**: Languages user supports (can be multiple)
-- **primaryLocale**: User's primary language and country
-
-### Privacy-Dependent Fields
-
-- **birthday**: Often null due to privacy settings
-- **location**: Null if user hides location
-- **privacySettings**: Only visible to profile owner
-- **website**: Null if not provided
-- **pronouns**: Null if not set
-- **status**: Custom status message (rarely used)
-
-### Additional Summary
-
-When `includeAdditionalSummary: true`:
-
-- **additionalSummary.about**: Profile "About" section
-- **additionalSummary.experiences**: Work history (top 3 by default)
-- **additionalSummary.educations**: Education history (top 2 by default)
-- Both have `hasMore` flag indicating if more data exists
-
-### Contact Info Fields
-
-- **emailAddress**: Almost always null due to privacy; use InMail instead
-- **address**: Often empty string if not public
-- **phoneNumbers**: Empty array if hidden
-- **messengers**: Messenger handles (Skype, WeChat, etc.)
-- **websites**: Personal/company websites with categorization
-- **birthday**: Date object with month, day, year (all nullable)
-
-### Network Fields
-
-- **totalConnections**: May show "500+" for privacy; exact count for 1st connections
-- **totalFollowers**: Public follower count
-
----
-
-## Example Responses
-
-### Profile Info (with Additional Summary)
+**Example Response**
 
 ```json
 {
   "id": "251749025",
-  "urn": "urn:li:fsd_profile:ACoAAA8BYqEBCGLg_vT_ca6mMEqkpp9nVffJ3hc",
+  "urn": "urn:li:fsd_profile:ACoAAA8BYqEKSGLg_via6WMEqkpp9nVffJ3S",
   "username": "williamhgates",
   "firstName": "Bill",
   "lastName": "Gates",
-  "createdAt": "2013-05-02T19:09:40.840Z",
   "headline": "Chair, Gates Foundation and Founder, Breakthrough Energy",
+  "createdAt": "2013-05-02T19:09:40.840Z",
   "isPremium": true,
   "isInfluencer": true,
   "isCreator": true,
-  "isEmailRequired": false,
   "isHiring": false,
   "isOpenToWork": false,
-  "avatar": {
-    "isGeneratedOrModifiedByAI": false,
-    "display": [...],
-    "original": null
-  },
+  "avatar": { "original": null, "display": [], "isGeneratedOrModifiedByAI": false },
   "covers": [],
-  "background": {
-    "isGeneratedOrModifiedByAI": false,
-    "display": [...],
-    "original": null
-  },
+  "background": { "original": null, "display": [], "isGeneratedOrModifiedByAI": false },
   "badges": "Top Voice",
-  "supportedLocales": [
-    { "country": "US", "language": "en" }
-  ],
-  "primaryLocale": { "country": "US", "language": "en" },
-  "hashtags": ["#books", "#climatechange", "#healthcare", "#innovation", "#sustainability"],
-  "birthday": null,
   "location": {
     "countryName": "United States",
     "countryCode": "US",
@@ -301,50 +54,29 @@ When `includeAdditionalSummary: true`:
     "countryUrn": "urn:li:fsd_geo:103644278",
     "locationUrn": "urn:li:fsd_geo:104116203"
   },
-  "privacySettings": { ... },
-  "website": "https://gatesnot.es/tgn",
-  "pronouns": null,
-  "status": null,
-  "additionalSummary": {
-    "about": "Chair of the Gates Foundation. Founder of Breakthrough Energy...",
-    "experiences": {
-      "data": [
-        {
-          "title": "Co-chair",
-          "companyName": "Gates Foundation",
-          "companyUrn": "urn:li:fsd_company:8736",
-          "companyLogo": [...],
-          "startDate": { "month": null, "year": 2000, "day": null },
-          "duration": "26 yrs"
-        }
-      ],
-      "hasMore": false
-    },
-    "educations": {
-      "data": [
-        {
-          "schoolName": "Harvard University",
-          "startDate": { "month": null, "year": 1973, "day": null },
-          "endDate": { "month": null, "year": 1975, "day": null },
-          "schoolLogo": [...],
-          "schoolUrn": "urn:li:fsd_company:1646"
-        }
-      ],
-      "hasMore": false
-    }
-  },
-  "network": {
-    "totalConnections": 8,
-    "totalFollowers": 39415030
-  }
+  "network": { "totalConnections": 8, "totalFollowers": 39415030 }
 }
 ```
 
-### Profile Contact Info
+---
+
+## `GET /profile/contact`
+
+Get a profile's contact details — email, phone, websites, messengers — to reach prospects directly without extra lookups.
+
+**Query Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username |
+| `url` | string | one of | Profile URL |
+| `urn` | string | one of | Profile URN |
+
+**Example Response**
 
 ```json
 {
-  "urn": "ACoAAA8BYqEBCGLg_vT_ca6mMEqkpp9nVffJ3hc",
+  "urn": "urn:li:fsd_profile:ACoAAA8BYqEKSGLg_via6WMEqkpp9nVffJ3S",
   "username": "williamhgates",
   "firstName": "Bill",
   "lastName": "Gates",
@@ -352,17 +84,26 @@ When `includeAdditionalSummary: true`:
   "emailAddress": null,
   "phoneNumbers": [],
   "messengers": [],
-  "websites": [
-    {
-      "url": "https://gatesnot.es/sourcecode-li",
-      "category": "BLOG"
-    }
-  ],
+  "websites": [{ "url": "https://gatesnot.es/sourcecode-li", "category": "BLOG" }],
   "birthday": null
 }
 ```
 
-### Profile Network
+---
+
+## `GET /profile/network`
+
+Get a profile's connection and follower counts to gauge their influence and reach at a glance.
+
+**Query Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username |
+| `url` | string | one of | Profile URL |
+| `urn` | string | one of | Profile URN |
+
+**Example Response**
 
 ```json
 {
@@ -373,84 +114,376 @@ When `includeAdditionalSummary: true`:
 
 ---
 
-## Best Practices
+## `GET /profile/experiences`
 
-1. **Always check nullable fields**:
+Get a profile's work history — roles, companies, and dates — to assess a candidate or prospect's background quickly.
 
-   ```typescript
-   const location = profile.location?.locationName || 'Location not specified';
-   const email = profile.contactInfo.emailAddress || 'Not publicly available';
-   ```
+**Query Parameters**
 
-2. **Use `includeAdditionalSummary` strategically**:
-   - Set to `false` for profile cards/lists (faster)
-   - Set to `true` for full profile pages
-   - Summary includes top experiences and educations only
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username |
+| `url` | string | one of | Profile URL |
+| `urn` | string | one of | Profile URN |
+| `page` | integer | optional | Page number, defaults to 1 |
+| `limit` | integer | optional | Results per page |
+| `paginationToken` | string | optional | Token from previous response for next page |
+| `cursor` | string | optional | Pagination cursor. Leave empty for first page |
 
-3. **Handle privacy-respecting fallbacks**:
-   - Birthday almost always null
-   - Email almost always null
-   - Phone numbers usually empty
-   - Connection count may show "500+" for non-connections
+**Example Response**
 
-4. **Image expiration** - All image URLs have `expiredAt` timestamps; cache appropriately
-
-5. **Multi-resolution images** - Choose appropriate resolution for your UI:
-   - Thumbnails: 100x100
-   - Cards: 200x200
-   - Profile pages: 400x400
-   - High-res: 800x800
-
-6. **AI-generated avatars** - Check `isGeneratedOrModifiedByAI` flag for disclosure requirements
-
-7. **Locale handling** - Use `primaryLocale` for default language, `supportedLocales` for multi-language profiles
-
-8. **URN vs username**:
-   - Use `username` for human-readable URLs
-   - Use `urn` for API operations
-   - Store both for flexibility
+```json
+{
+  "data": [
+    {
+      "companyName": "Gates Foundation",
+      "companyUrn": "urn:li:fs_company:8736",
+      "totalDuration": "26 yrs",
+      "experiences": {
+        "data": [
+          {
+            "title": "Co-chair",
+            "employmentType": "Full-time",
+            "startDate": { "month": null, "year": 2000, "day": null },
+            "endDate": null,
+            "duration": "26 yrs",
+            "location": "Seattle",
+            "locationType": "Hybrid"
+          }
+        ],
+        "hasMore": false
+      }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
 
 ---
 
-## Common Use Cases
+## `GET /profile/educations`
 
-### Get Basic Profile
+Get education history — schools, degrees, and fields of study — to verify credentials and segment by background.
 
-```typescript
-GET /api/profile?username=williamhgates
+**Query Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username |
+| `url` | string | one of | Profile URL |
+| `urn` | string | one of | Profile URN |
+| `page` | integer | optional | Page number |
+| `limit` | integer | optional | Results per page |
+| `paginationToken` | string | optional | Next-page token |
+| `cursor` | string | optional | Pagination cursor |
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "schoolName": "Harvard University",
+      "schoolUrn": "urn:li:fs_school:12345",
+      "degree": "Bachelor's degree",
+      "fieldOfStudy": "Computer Science",
+      "startDate": { "month": 9, "year": 2008, "day": null },
+      "endDate": { "month": 6, "year": 2012, "day": null },
+      "grade": "3.8",
+      "skills": { "data": ["Algorithms"], "hasMore": false }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
 
-### Get Full Profile with Work History
+---
 
-```typescript
-GET /api/profile?username=williamhgates&includeAdditionalSummary=true
+## `GET /profile/skills`
+
+Get a profile's skills and endorsements to match candidates or prospects to your exact needs.
+
+**Query Parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `username` | string | one of | Profile username |
+| `url` | string | one of | Profile URL |
+| `urn` | string | one of | Profile URN |
+| `page` | integer | optional | Page number |
+| `limit` | integer | optional | Results per page |
+| `paginationToken` | string | optional | Next-page token |
+| `cursor` | string | optional | Pagination cursor |
+
+**Example Response**
+
+```json
+{
+  "data": ["Go", "Kubernetes", "TypeScript"],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
 
-### Get Contact Information
+---
 
-```typescript
-GET /api/profile/contact?url=https://www.linkedin.com/in/williamhgates/
+## `GET /profile/languages`
+
+Get a profile's languages and proficiency to understand their global reach and fit for international roles.
+
+**Query Parameters** — same `username`/`url`/`urn` + pagination.
+
+**Example Response**
+
+```json
+{
+  "data": [{ "language": "English", "proficiency": "Native or bilingual" }],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
 
-### Get Network Stats
+---
 
-```typescript
-GET /api/profile/network?username=williamhgates
+## `GET /profile/licenses`
+
+Get certifications and licenses — with issuing organization and dates — to verify qualifications.
+
+**Query Parameters** — same `username`/`url`/`urn` + pagination.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "name": "AWS Certified Solutions Architect",
+      "issuingOrganization": "Amazon Web Services",
+      "issuedDate": { "month": 11, "year": 2022, "day": null },
+      "credentialId": "ABCDE12345",
+      "credentialUrl": "https://aws.amazon.com/verification"
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
 
-### Extract Username from URL
+---
 
-```typescript
-// From: https://www.linkedin.com/in/williamhgates/
-const username = url.split('/in/')[1].replace('/', '');
-GET /api/profile?username=${username}
+## `GET /profile/projects`
+
+Get a profile's projects and contributions to showcase hands-on work beyond the standard resume.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "name": "Open source CLI",
+      "description": "A CLI tool",
+      "associatedWith": "Acme Corp",
+      "startDate": { "month": 1, "year": 2023, "day": null },
+      "skills": { "data": ["Go"], "hasMore": false }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
 
-### Display Profile with Fallbacks
+---
 
-```typescript
-const displayName = `${profile.firstName} ${profile.lastName}`;
-const location = profile.location?.locationShortName || 'Unknown location';
-const connections = profile.network?.totalConnections || 0;
-const followers = profile.network?.totalFollowers || 0;
+## `GET /publications`
+
+Get publications and research papers to identify thought leaders and subject-matter experts.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "title": "Scaling GraphQL",
+      "publisher": "ACM",
+      "url": "https://doi.org/...",
+      "date": { "month": 3, "year": 2022, "day": null }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
 ```
+
+---
+
+## `GET /patents`
+
+Get a profile's patents and intellectual property to find innovators and assess technical depth.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "title": "Distributed cache system",
+      "patentNumber": "US12345678B2",
+      "status": "issued",
+      "date": { "month": 5, "year": 2020, "day": null },
+      "url": "https://patents.google.com/..."
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /honors`
+
+Get honors, awards, and achievements to surface top performers and high-achieving candidates.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "title": "Dean's List",
+      "associatedWith": "Stanford University",
+      "issuer": "Stanford",
+      "issuerDate": { "month": 6, "year": 2011, "day": null }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /volunteers`
+
+Get volunteer experience and causes to understand values and community involvement.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "organizationName": "Red Cross",
+      "role": "Volunteer",
+      "cause": "Social Services",
+      "startDate": { "month": 1, "year": 2019, "day": null },
+      "duration": "1 yr"
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /organizations`
+
+Get a profile's organizations and positions held to understand memberships and leadership roles.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "name": "Red Cross",
+      "positionHeld": "Volunteer",
+      "startDate": { "month": 1, "year": 2019, "day": null },
+      "description": "Disaster relief"
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /courses`
+
+Get courses and certifications to understand a profile's ongoing learning and upskilling.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "name": "Machine Learning",
+      "courseNumber": "CS229",
+      "associatedWith": "Stanford University"
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /test-scores`
+
+Get test scores (TOEFL, IELTS, GRE, etc.) to verify language and academic qualifications.
+
+**Example Response**
+
+```json
+{
+  "data": [
+    {
+      "title": "GRE",
+      "score": "320",
+      "associatedWith": "Stanford University",
+      "testDate": { "month": 11, "year": 2007, "day": null }
+    }
+  ],
+  "pagination": { "hasMore": false, "limit": 10, "page": 1 }
+}
+```
+
+---
+
+## `GET /profile/additional-summary`
+
+Get a profile's complete additional summary — about, experiences, education, skills, and more — in one response.
+
+**Example Response**
+
+```json
+{
+  "about": "Full-stack engineer...",
+  "languages": { "data": [{ "language": "English", "proficiency": "Native or bilingual" }], "hasMore": false },
+  "experiences": { "data": [], "hasMore": false },
+  "educations": { "data": [], "hasMore": false },
+  "licensesAndCertifications": { "data": [], "hasMore": false },
+  "honorsAndAwards": { "data": [], "hasMore": false },
+  "organizations": { "data": [], "hasMore": false },
+  "testScores": { "data": [], "hasMore": false },
+  "patents": { "data": [], "hasMore": false },
+  "projects": { "data": [], "hasMore": false },
+  "courses": { "data": [], "hasMore": false },
+  "volunteerExperiences": { "data": [], "hasMore": false },
+  "volunteerCauses": ["Education"]
+}
+```
+
+---
+
+## `GET /profile/save`
+
+Save a LinkedIn profile as a PDF for archiving, records, or offline reference.
+
+> **Response:** Binary PDF download, not JSON. Returns `Content-Type: application/pdf` with header `X-DOWNLOAD-FILENAME`.
+
+---
+
+## Best Practices
+
+1. **Provide exactly one identifier** — `username`, `url`, or `urn`. The API normalizes internally.
+2. **Handle nullable fields** — LinkedIn data varies by privacy settings. Check for null/empty before rendering.
+3. **Contact info is often private** — `emailAddress`, `phoneNumbers`, and `birthday` are frequently empty or null.
+4. **Cache image URLs** — image URLs include `expiredAt` timestamps; re-fetch for fresh URLs.
+5. **Paginate list endpoints** — use `page`/`limit`, or the `paginationToken`/`cursor` returned in responses.

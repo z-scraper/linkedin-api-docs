@@ -32,7 +32,7 @@ Market researchers, analysts, and strategists need to:
 1. **Search for job postings:**
 
 ```bash
-GET /api/search/jobs?keywords=data+scientist&industries[]=96&datePosted=PAST_MONTH
+GET /search/jobs?keywords=data+scientist&industries=Software+Development&datePosted=past-month
 ```
 
 2. **Analyze job attributes:**
@@ -59,7 +59,7 @@ See **[job.md](../job.md)** for job posting fields.
 1. **Get baseline company data:**
 
 ```bash
-GET /api/company?name=Stripe
+GET /company/profile?username=stripe
 ```
 
 **Key metric:** `employeesOnLinkedIn`
@@ -72,8 +72,8 @@ GET /api/company?name=Stripe
 3. **Analyze by department:**
 
 ```bash
-GET /api/search/people?keywords=engineer&currentCompanies[]=35562
-GET /api/search/people?keywords=sales&currentCompanies[]=35562
+GET /search/people?keywords=engineer&currentCompanies=Acme
+GET /search/people?keywords=sales&currentCompanies=Acme
 ```
 
 Count results to estimate department sizes.
@@ -91,7 +91,7 @@ See **[company.md](../company.md)** for company fields.
 1. **Monitor executive team:**
 
 ```bash
-GET /api/search/people?keywords=CTO&currentCompanies[]=<competitor-id>
+GET /search/people?keywords=CTO&currentCompanies=<competitor>
 ```
 
 Track:
@@ -102,7 +102,7 @@ Track:
 2. **Analyze hiring focus:**
 
 ```bash
-GET /api/search/jobs?companies[]=<competitor-id>&datePosted=PAST_MONTH
+GET /search/jobs?companies=<competitor>&datePosted=past-month
 ```
 
 High-volume hiring in specific roles indicates:
@@ -126,7 +126,7 @@ High-volume hiring in specific roles indicates:
 1. **Search for professionals:**
 
 ```bash
-GET /api/search/people?keywords=React+developer&location[]=103644278
+GET /search/people?keywords=React+developer&location=San+Francisco
 ```
 
 2. **Analyze supply:**
@@ -401,5 +401,5 @@ Product team deciding where to expand:
 - **[search.md](../search.md)** – search people, companies, jobs
 - **[company.md](../company.md)** – company profile fields
 - **[job.md](../job.md)** – job posting fields
-- **[profile-enrichment.md](../profile-enrichment.md)** – detailed work history
+- **[profile.md](../profile.md)** – detailed work history
 - **[search-metadata.md](../search-metadata.md)** – location and industry filters

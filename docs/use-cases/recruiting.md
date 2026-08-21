@@ -28,15 +28,15 @@ Recruiting teams need to:
 **Search by role + location:**
 
 ```bash
-GET /api/search/people?keywords=software+engineer&location[]=103644278&currentCompanies[]=1035
+GET /search/people?keywords=software+engineer&location=San+Francisco&currentCompanies=Acme
 ```
 
 **Filters to use:**
 - `keywords` – job title or skills (e.g., "software engineer", "React developer")
-- `location[]` – geographic targeting (use `/search/metadata/location` to find IDs)
-- `currentCompanies[]` – target competitors or specific companies
-- `schoolFilters[]` – alumni from specific universities
-- `industries[]` – filter by industry (use `/search/metadata/industry` for IDs)
+- `location` – geographic targeting (use `/search/metadata/location` to find values)
+- `currentCompanies` – target competitors or specific companies
+- `schoolFilters` – alumni from specific universities
+- `industries` – filter by industry (use `/search/metadata/industry` for values)
 
 **Response includes:**
 - Profile URN, username, name
@@ -53,8 +53,8 @@ See **[search.md](../search.md)** for all search parameters.
 Once you have a candidate, get full profile details:
 
 ```bash
-GET /api/profile?username=williamhgates
-GET /api/profile/enrichment?username=williamhgates
+GET /profile?username=williamhgates
+GET /profile/experiences?username=williamhgates
 ```
 
 **Key fields for evaluation:**
@@ -70,10 +70,10 @@ See **[profile.md](../profile.md)** for core fields.
 
 ### Step 3: Evaluate Work History
 
-The enrichment endpoint provides detailed experience:
+The experiences endpoint provides detailed work history:
 
 ```bash
-GET /api/profile/enrichment?username=williamhgates
+GET /profile/experiences?username=williamhgates
 ```
 
 **Use work history to assess:**
@@ -87,7 +87,7 @@ GET /api/profile/enrichment?username=williamhgates
 | **Skills** | `experiences[].skills.data` | User-tagged, not verified |
 | **Remote experience** | `experiences[].locationType` | "Remote", "Hybrid", "On-site" |
 
-See **[profile-enrichment.md](../profile-enrichment.md)** for full schema.
+See **[profile.md](../profile.md)** for full schema.
 
 ---
 
@@ -141,25 +141,17 @@ See **[profile-enrichment.md](../profile-enrichment.md)** for full schema.
 
 ```typescript
 async function evaluateCandidate(username: string) {
-  // Get profile + enrichment
-  const [profile, enrichment] = await Promise.all([
+  // Get profile + work history
+  const [profile, experiences] = await Promise.all([
     getProfile({ username }),
-    getProfileEnrichment({ username }),
+    getProfileExperiences({ username }),
   ]);
 
   // Extract current role
-  const currentRole = enrichment.experiences?.data.find(exp => !exp.endDate);
+  const currentRole = experiences.data?.find(exp => !exp.endDate);
 
   // Calculate years of experience
-  const totalYears = calculateYearsOfExperience(enrichment.experiences?.data || []);
-
-  // Check education
-  const education = enrichment.educations?.data[0];
-
-  // Check certifications
-  const activeCerts = enrichment.licensesAndCertifications?.data.filter(
-    cert => !cert.expirationDate || isNotExpired(cert.expirationDate)
-  ) || [];
+  const totalYears = calculateYearsOfExperience(experiences.data || []);
 
   return {
     // Contact info
@@ -174,15 +166,7 @@ async function evaluateCandidate(username: string) {
     
     // Experience assessment
     totalYearsExperience: totalYears,
-    numberOfRoles: enrichment.experiences?.data.length || 0,
-    
-    // Education
-    highestDegree: education?.degree,
-    school: education?.schoolName,
-    graduationYear: education?.endDate?.year,
-    
-    // Credentials
-    activeCertifications: activeCerts.map(c => c.name),
+    numberOfRoles: experiences.data?.length || 0,
     
     // Network signal
     connections: profile.network?.totalConnections,
@@ -199,7 +183,7 @@ async function evaluateCandidate(username: string) {
 Use advanced search with multiple filters:
 
 ```bash
-GET /api/search/people?keywords=software+engineer+python+aws&location[]=103644278&experienceLevels[]=MID_SENIOR
+GET /search/people?keywords=software+engineer+python+aws&location=San+Francisco&experienceLevels=mid-senior-level
 ```
 
 Combine with profile evaluation to build sourcing lists.
@@ -209,7 +193,7 @@ Combine with profile evaluation to build sourcing lists.
 Target employees at competitor companies:
 
 ```bash
-GET /api/search/people?keywords=engineer&currentCompanies[]=1035,2382,4456
+GET /search/people?keywords=engineer&currentCompanies=Acme
 ```
 
 Then reach out via LinkedIn InMail or email (if available).
@@ -219,7 +203,7 @@ Then reach out via LinkedIn InMail or email (if available).
 Target alumni from specific schools:
 
 ```bash
-GET /api/search/people?keywords=software+engineer&schoolFilters[]=101409
+GET /search/people?keywords=software+engineer&schoolFilters=Stanford
 ```
 
 Useful for campus recruiting or alumni network outreach.
@@ -284,17 +268,17 @@ Before reaching out, verify:
 |-----------|----------|--------------|
 | Candidate name | `profile.firstName`, `profile.lastName` | Always |
 | LinkedIn URL | `linkedin.com/in/{profile.username}` | Always |
-| Current title | `enrichment.experiences[0].title` | Usually |
-| Current company | `enrichment.experiences[0].companyName` | Usually |
+| Current title | `experiences.data[0].title` | Usually |
+| Current company | `experiences.data[0].companyName` | Usually |
 | Location | `profile.location.locationShortName` | Often |
 | Years of experience | Calculate from `experiences.data` | Usually |
-| Education | `enrichment.educations.data[0]` | Often |
-| Degree | `enrichment.educations.data[0].degree` | Often |
-| Certifications | `enrichment.licensesAndCertifications.data` | Sometimes |
+| Education | `educations.data[0]` (via `/profile/educations`) | Often |
+| Degree | `educations.data[0].degree` (via `/profile/educations`) | Often |
+| Certifications | `licenses.data` (via `/profile/licenses`) | Sometimes |
 | Skills | Aggregate from `experiences[].skills.data` | Sometimes |
 | Open to work | `profile.isOpenToWork` | Always (but often false) |
-| Email | `profile.contactInfo.emailAddress` | Rarely |
-| Phone | `profile.contactInfo.phoneNumbers` | Rarely |
+| Email | `contact.emailAddress` (via `/profile/contact`) | Rarely |
+| Phone | `contact.phoneNumbers` (via `/profile/contact`) | Rarely |
 
 ---
 
@@ -361,6 +345,5 @@ Before reaching out, verify:
 ## Related Docs
 
 - **[search.md](../search.md)** – people search filters and parameters
-- **[profile.md](../profile.md)** – basic profile fields
-- **[profile-enrichment.md](../profile-enrichment.md)** – work history, education, certifications
-- **[search-metadata.md](../search-metadata.md)** – location and industry filter IDs
+- **[profile.md](../profile.md)** – basic profile fields + work history
+- **[search-metadata.md](../search-metadata.md)** – location and industry filter values
