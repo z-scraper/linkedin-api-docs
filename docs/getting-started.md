@@ -2,6 +2,8 @@
 
 This guide covers the essentials to start using the **LinkedIn Data API**.
 
+👉 **[Subscribe on RapidAPI](https://rapidapi.com/zscraper/api/linkedin-data-api8)** → grab your API key → call any endpoint. Free tier available.
+
 ---
 
 ## What is this API?
@@ -36,7 +38,7 @@ x-rapidapi-host: YOUR-API-HOST.p.rapidapi.com
 ### 1. Get a profile by username
 
 ```bash
-GET /api/profile?username=williamhgates
+GET /profile?username=williamhgates
 ```
 
 **Response** includes:
@@ -49,7 +51,7 @@ See **[profile.md](./profile.md)** for full field details.
 ### 2. Get work history
 
 ```bash
-GET /api/profile/enrichment?username=williamhgates
+GET /profile/experiences?username=williamhgates
 ```
 
 **Response** includes:
@@ -61,7 +63,7 @@ See **[profile.md](./profile.md)**.
 ### 3. Search for people
 
 ```bash
-GET /api/search/people?keywords=software%20engineer&location[]=91000013
+GET /search/people?keywords=software%20engineer&location=San%20Francisco
 ```
 
 **Response** includes:

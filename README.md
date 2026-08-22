@@ -8,6 +8,8 @@ This repo documents every endpoint of the **LinkedIn Data API** — 68 endpoints
 
 👉 **[Try LinkedIn Data API on RapidAPI](https://rapidapi.com/zscraper/api/linkedin-data-api8) — free tier available**
 
+> **Note:** This repo contains field-level documentation only. The API implementation and TypeScript types live in separate repositories.
+
 ---
 
 ## Quick Start
