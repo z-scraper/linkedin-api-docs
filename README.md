@@ -6,8 +6,6 @@ This repo documents every endpoint of the **LinkedIn Data API** — 68 endpoints
 
 > **Looking for a Proxycurl replacement?** Proxycurl shut down in 2025. This API covers the same LinkedIn data breadth — profiles, companies, jobs, posts, and ads — with one key and a consistent integration model.
 
-> **Looking for a Proxycurl replacement?** Proxycurl shut down in 2025. This API covers the same LinkedIn data breadth — profiles, companies, jobs, posts, and ads — with one key and a consistent integration model.
-
 👉 **[Try LinkedIn Data API on RapidAPI](https://rapidapi.com/zscraper/api/linkedin-data-api8) — free tier available**
 
 > **Note:** This repo contains field-level documentation only. The API implementation and TypeScript types live in separate repositories.
