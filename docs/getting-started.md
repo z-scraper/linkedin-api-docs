@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide covers the essentials to start using the LinkedIn Data API effectively.
+This guide covers the essentials to start using the **LinkedIn Data API**.
 
 👉 **[Subscribe on RapidAPI](https://rapidapi.com/zscraper/api/linkedin-data-api8)** → grab your API key → call any endpoint. Free tier available.
 
@@ -8,63 +8,32 @@ This guide covers the essentials to start using the LinkedIn Data API effectivel
 
 ## What is this API?
 
-This API provides structured access to LinkedIn profile data, company information, job postings, and search capabilities. It's designed for:
+A real-time LinkedIn data API with **68 endpoints** across 7 domains: profiles, profile activity, companies & jobs, posts & groups, search, metadata filters, and ad library.
 
-- **Lead enrichment workflows** – add professional context to CRM records
-- **Recruiting operations** – search, evaluate, and track candidates
-- **Sales intelligence** – research accounts and decision-makers
-- **Market research** – analyze hiring trends, company growth, industry shifts
+Built for:
+- **Lead enrichment** — add professional context to CRM records
+- **Recruiting** — search, evaluate, and track candidates
+- **Sales intelligence** — research accounts and decision-makers
+- **Market research** — analyze hiring trends and industries
 
-**This is not a generic web scraper.** It's a purpose-built data layer for professional workflows that respect LinkedIn's data and privacy boundaries.
-
----
-
-## Core Concepts
-
-### Identifiers
-
-Most resources can be accessed via:
-
-- **Username** – the URL slug (e.g., `williamhgates` from `linkedin.com/in/williamhgates`)
-- **Profile URL** – the full LinkedIn URL
-- **URN** – LinkedIn's internal identifier (useful for API operations)
-
-Use whichever you have. The API normalizes them internally.
-
-### Field Availability
-
-LinkedIn data varies by:
-
-- **User privacy settings** – some users hide contact info, location, or work history
-- **Profile completeness** – not all users fill out every section
-- **Connection status** – 1st-degree connections may reveal more data
-
-**Always handle missing/null fields gracefully.** See the **Privacy-Dependent Fields** section in each endpoint doc.
-
-### Rate Limits
-
-The API enforces rate limits to ensure reliability:
-
-- Respect `Retry-After` headers when you hit limits
-- Cache responses when possible (profile data doesn't change every second)
-- Use batch endpoints when available (coming soon)
-
-Exact limits depend on your plan. Contact support for details.
+> **This is not a generic web scraper.** It's a purpose-built data layer with no cookies, proxies, or anti-bot bypass to manage.
 
 ---
 
 ## Authentication
 
-Authentication details depend on your deployment. Common patterns:
+Authenticate with your **RapidAPI key** via the `x-rapidapi-key` header.
 
-- **API key** – pass via `Authorization: Bearer <token>` header
-- **OAuth** – use standard OAuth 2.0 flows for user-scoped access
+```
+x-rapidapi-key: YOUR-RAPIDAPI-KEY
+x-rapidapi-host: YOUR-API-HOST.p.rapidapi.com
+```
 
-Check your API documentation or contact your provider for specifics.
+> Replace `YOUR-RAPIDAPI-KEY` and `YOUR-API-HOST` with your values from the RapidAPI dashboard.
 
 ---
 
-## Making Your First Request
+## Making your first request
 
 ### 1. Get a profile by username
 
@@ -74,13 +43,12 @@ GET /profile?username=williamhgates
 
 **Response** includes:
 - Name, headline, location
-- Profile picture
 - Network stats (connections, followers)
 - Privacy-dependent fields (birthday, contact info)
 
 See **[profile.md](./profile.md)** for full field details.
 
-### 2. Get detailed work history
+### 2. Get work history
 
 ```bash
 GET /profile/experiences?username=williamhgates
@@ -88,11 +56,9 @@ GET /profile/experiences?username=williamhgates
 
 **Response** includes:
 - Full work experience (company, title, duration)
-- Education history
-- Certifications, awards, projects
-- Skills, publications, volunteer work
+- Employment type, location, skills
 
-See **[profile-enrichment.md](./profile-enrichment.md)** for full schema.
+See **[profile.md](./profile.md)**.
 
 ### 3. Search for people
 
@@ -103,55 +69,20 @@ GET /search/people?keywords=software%20engineer&location=San%20Francisco
 **Response** includes:
 - Matching profiles (name, headline, avatar)
 - Pagination tokens for next page
-- Metadata about result count
 
-See **[search.md](./search.md)** for all search filters.
+See **[search.md](./search.md)** for all filters.
 
 ---
 
-## Common Patterns
+## Identifiers
 
-### Handle missing data
+Most endpoints accept **one identifier** — you can use whichever you have:
 
-LinkedIn profiles vary. Always provide fallbacks:
+- **`username`** — URL slug (e.g. `williamhgates`)
+- **`url`** — full LinkedIn URL (e.g. `https://www.linkedin.com/in/williamhgates`)
+- **`urn`** — LinkedIn's unique identifier (e.g. `urn:li:fsd_profile:ACoAAA8BYqEKSGLg_via6WMEqkpp9nVffJ3S`)
 
-```typescript
-const location = profile.location?.locationName || 'Location not specified';
-const email = profile.contactInfo?.emailAddress || 'Not publicly available';
-```
-
-### Check privacy flags
-
-Some fields indicate data availability:
-
-```typescript
-if (profile.privacySettings?.isProfilePublic) {
-  // More data likely available
-}
-```
-
-### Use URNs for API operations
-
-Once you have a profile, store the URN for future lookups:
-
-```typescript
-// First lookup by username
-const profile = await getProfile({ username: 'williamhgates' });
-
-// Cache the URN for faster future lookups
-const urn = profile.urn;
-```
-
-### Cache image URLs carefully
-
-All image URLs include expiration timestamps:
-
-```typescript
-const avatar = profile.avatar.display[0];
-console.log(avatar.expiredAt); // "2025-12-25T00:00:00.000Z"
-
-// Re-fetch profile data before expiration to get fresh URLs
-```
+Company endpoints additionally accept `companyId` and `username` (universalName).
 
 ---
 
@@ -161,7 +92,7 @@ The API returns standard HTTP status codes:
 
 - **200** – Success
 - **400** – Bad request (check query parameters)
-- **401** – Unauthorized (check authentication)
+- **401** – Unauthorized (check API key)
 - **404** – Resource not found (profile may not exist or be private)
 - **429** – Rate limit exceeded (respect `Retry-After` header)
 - **500** – Server error (retry with exponential backoff)
@@ -170,14 +101,13 @@ The API returns standard HTTP status codes:
 
 ## Next Steps
 
-- **[Use Case Guides](./use-cases/)** – see how to combine endpoints for real workflows
-- **[Endpoint Reference](./)** – detailed field documentation for each endpoint
-- **[Best Practices](#)** (coming soon) – optimization, caching, error handling strategies
+- **[Use Case Guides](./use-cases/)** — see how to combine endpoints for real workflows
+- **[Endpoint Reference](./)** — detailed docs for each domain
+- **[Proxycurl replacement?](https://rapidapi.com/zscraper/api/linkedin-data-api8)** — subscribe and migrate without rebuilding your pipeline
 
 ---
 
 ## Need Help?
 
-- **Documentation issues** – open an Issue in this repo
-- **API issues** – contact your API provider
-- **Feature requests** – check with your provider about roadmap priorities
+- **Documentation issues** — open an Issue in this repo
+- **API issues** — contact support via the RapidAPI listing

@@ -28,13 +28,13 @@ You have a list of leads (names, emails, company names) and want to:
 **If you have a LinkedIn URL:**
 
 ```bash
-GET /api/profile?url=https://www.linkedin.com/in/williamhgates/
+GET /profile?url=https://www.linkedin.com/in/williamhgates/
 ```
 
 **If you have a name + company:**
 
 ```bash
-GET /api/search/people?keywords=Bill+Gates&currentCompanies[]=1035
+GET /search/people?keywords=Bill+Gates&currentCompanies=Acme
 ```
 
 Filter results by matching name/company to your lead data.
@@ -65,18 +65,17 @@ The basic profile response includes:
 }
 ```
 
-**For detailed work history, call the enrichment endpoint:**
+**For detailed work history, call the experiences endpoint:**
 
 ```bash
-GET /api/profile/enrichment?username=williamhgates
+GET /profile/experiences?username=williamhgates
 ```
 
 **Response includes:**
 - Current position (title, company, duration)
 - Past roles (useful for career progression context)
-- Education (for ICP matching or alma mater outreach)
 
-See **[profile-enrichment.md](../profile-enrichment.md)**.
+See **[profile.md](../profile.md)**.
 
 ---
 
@@ -87,12 +86,12 @@ See **[profile-enrichment.md](../profile-enrichment.md)**.
 | CRM Field | API Field | Endpoint | Notes |
 |-----------|-----------|----------|-------|
 | LinkedIn URL | `username` → construct URL | `/profile` | `linkedin.com/in/{username}` |
-| Current Title | `enrichment.experiences[0].title` | `/profile/enrichment` | First experience where `endDate` is null |
-| Current Company | `enrichment.experiences[0].companyName` | `/profile/enrichment` | Same as above |
+| Current Title | `experiences.data[0].title` | `/profile/experiences` | First experience where `endDate` is null |
+| Current Company | `experiences.data[0].companyName` | `/profile/experiences` | Same as above |
 | Location | `location.locationShortName` | `/profile` | May be null for privacy |
-| Industry | `enrichment.experiences[0].companyName` → company lookup | `/company` | Lookup company for industry |
-| Years of Experience | Calculate from `experiences` | `/profile/enrichment` | Sum durations |
-| Education | `enrichment.educations[0].schoolName` | `/profile/enrichment` | Most recent |
+| Industry | `experiences.data[0].companyName` → company lookup | `/company` | Lookup company for industry |
+| Years of Experience | Calculate from `experiences` | `/profile/experiences` | Sum durations |
+| Education | `educations.data[0].schoolName` | `/profile/educations` | Most recent |
 | Connections | `network.totalConnections` | `/profile` | Rough seniority signal |
 
 ---
@@ -104,7 +103,7 @@ Not all profiles have complete data. Fallback strategies:
 **Missing current role:**
 
 ```typescript
-const currentRole = enrichment.experiences?.data.find(exp => !exp.endDate);
+const currentRole = experiences.data?.find(exp => !exp.endDate);
 const title = currentRole?.title || profile.headline.split(' at ')[0] || 'Unknown';
 ```
 
@@ -137,11 +136,11 @@ async function enrichLead(lead: { name: string; linkedInUrl?: string; email?: st
     profile = results[0]; // Manual verification recommended
   }
 
-  // Step 2: Get enrichment data
-  const enrichment = await getProfileEnrichment({ username: profile.username });
+  // Step 2: Get work history
+  const experiences = await getProfileExperiences({ username: profile.username });
 
   // Step 3: Extract current role
-  const currentRole = enrichment.experiences?.data.find(exp => !exp.endDate);
+  const currentRole = experiences.data?.find(exp => !exp.endDate);
 
   // Step 4: Return enrichment payload
   return {
@@ -152,8 +151,6 @@ async function enrichLead(lead: { name: string; linkedInUrl?: string; email?: st
     currentCompany: currentRole?.companyName || null,
     location: profile.location?.locationShortName || null,
     connections: profile.network?.totalConnections || null,
-    education: enrichment.educations?.data[0]?.schoolName || null,
-    yearsOfExperience: calculateYearsOfExperience(enrichment.experiences?.data || []),
   };
 }
 ```
@@ -196,17 +193,16 @@ To detect when prospects change roles:
 | CRM Use Case | API Path | Availability |
 |--------------|----------|--------------|
 | Contact name | `profile.firstName`, `profile.lastName` | Always |
-| Job title | `enrichment.experiences[0].title` | Usually |
-| Company | `enrichment.experiences[0].companyName` | Usually |
+| Job title | `experiences.data[0].title` | Usually |
+| Company | `experiences.data[0].companyName` | Usually |
 | Location (city) | `profile.location.locationShortName` | Often |
 | Location (country) | `profile.location.countryCode` | Often |
 | Profile URL | `linkedin.com/in/{profile.username}` | Always |
-| Email | `profile.contactInfo.emailAddress` | Rarely (privacy) |
-| Phone | `profile.contactInfo.phoneNumbers` | Rarely (privacy) |
+| Email | `contact.emailAddress` (via `/profile/contact`) | Rarely (privacy) |
+| Phone | `contact.phoneNumbers` (via `/profile/contact`) | Rarely (privacy) |
 | Seniority signal | `profile.network.totalConnections` | Usually |
-| Career trajectory | `enrichment.experiences.data` (all) | Usually |
-| Education | `enrichment.educations.data[0]` | Often |
-| Skills | `enrichment.experiences[0].skills.data` | Sometimes |
+| Career trajectory | `experiences.data` (via `/profile/experiences`) | Usually |
+| Education | `educations.data[0]` (via `/profile/educations`) | Often |
 
 ---
 
@@ -245,6 +241,5 @@ When searching by name:
 ## Related Docs
 
 - **[profile.md](../profile.md)** – basic profile fields
-- **[profile-enrichment.md](../profile-enrichment.md)** – detailed work history and education
 - **[search.md](../search.md)** – search by name, company, title, location
 - **[company.md](../company.md)** – enrich company records alongside contacts

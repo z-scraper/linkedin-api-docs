@@ -28,13 +28,13 @@ Sales teams need to:
 Start with the company profile:
 
 ```bash
-GET /api/company?name=Microsoft
+GET /company/profile?username=microsoft
 ```
 
 or
 
 ```bash
-GET /api/search/companies?keywords=Microsoft
+GET /search/companies?keywords=Microsoft
 ```
 
 **Key fields for account research:**
@@ -58,7 +58,7 @@ See **[company.md](../company.md)** for full schema.
 Search for employees by role:
 
 ```bash
-GET /api/search/people?keywords=VP+Sales&currentCompanies[]=1035
+GET /search/people?keywords=VP+Sales&currentCompanies=Microsoft
 ```
 
 **Target personas by title keywords:**
@@ -85,8 +85,8 @@ See **[search.md](../search.md)** for search parameters.
 For each decision-maker, get full profile:
 
 ```bash
-GET /api/profile?username=williamhgates
-GET /api/profile/enrichment?username=williamhgates
+GET /profile?username=williamhgates
+GET /profile/experiences?username=williamhgates
 ```
 
 **Extract for account map:**
@@ -94,9 +94,9 @@ GET /api/profile/enrichment?username=williamhgates
 ```typescript
 {
   name: `${profile.firstName} ${profile.lastName}`,
-  title: enrichment.experiences[0].title,
-  department: inferDepartment(enrichment.experiences[0].title),
-  tenure: enrichment.experiences[0].duration,
+  title: experiences.data[0].title,
+  department: inferDepartment(experiences.data[0].title),
+  tenure: experiences.data[0].duration,
   linkedInUrl: `linkedin.com/in/${profile.username}`,
   location: profile.location.locationShortName,
   connections: profile.network.totalConnections, // Seniority signal
@@ -153,12 +153,12 @@ async function researchAccount(companyName: string) {
     
     // Get full profiles
     for (const person of people) {
-      const [profile, enrichment] = await Promise.all([
+      const [profile, experiences] = await Promise.all([
         getProfile({ username: person.username }),
-        getProfileEnrichment({ username: person.username }),
+        getProfileExperiences({ username: person.username }),
       ]);
       
-      const currentRole = enrichment.experiences?.data.find(exp => !exp.endDate);
+      const currentRole = experiences.data?.find(exp => !exp.endDate);
       
       decisionMakers.push({
         name: person.fullName,
@@ -214,7 +214,7 @@ Monitor champion accounts for job changes:
 Companies hiring for specific roles may need supporting tools:
 
 ```bash
-GET /api/search/jobs?companies[]=1035&keywords=data+engineer
+GET /search/jobs?companies=Microsoft&keywords=data+engineer
 ```
 
 If a company is hiring data engineers → they may need data infrastructure tools.
@@ -232,7 +232,7 @@ Identify warm introductions:
 Track competitor sales team growth:
 
 ```bash
-GET /api/search/people?keywords=account+executive&currentCompanies[]=<competitor-id>
+GET /search/people?keywords=account+executive&currentCompanies=<competitor>
 ```
 
 Growing sales team = competitor scaling = competitive threat.
@@ -247,11 +247,11 @@ Growing sales team = competitor scaling = competitive threat.
 |-----------|------------|------------------|
 | LinkedIn URL | `profile.username` | Once (immutable) |
 | Full name | `profile.firstName`, `profile.lastName` | Monthly |
-| Title | `enrichment.experiences[0].title` | Monthly |
-| Company | `enrichment.experiences[0].companyName` | Monthly |
+| Title | `experiences.data[0].title` | Monthly |
+| Company | `experiences.data[0].companyName` | Monthly |
 | Department | Infer from title | Monthly |
 | Location | `profile.location.locationShortName` | Quarterly |
-| Tenure | `enrichment.experiences[0].duration` | Monthly |
+| Tenure | `experiences.data[0].duration` | Monthly |
 | Seniority | `network.totalConnections` | Quarterly |
 | Hiring badge | `profile.isHiring` | Weekly |
 | Job change flag | Compare current company | Monthly |
@@ -277,12 +277,12 @@ Growing sales team = competitor scaling = competitive threat.
 
 | Signal | Interpretation | Data Source |
 |--------|----------------|-------------|
-| **Job change (inbound)** | New decision-maker, open to change | Profile enrichment |
-| **Job change (outbound)** | Champion moved, follow to new company | Profile enrichment |
+| **Job change (inbound)** | New decision-maker, open to change | Profile + experiences |
+| **Job change (outbound)** | Champion moved, follow to new company | Profile + experiences |
 | **Hiring activity** | Team growth = budget available | Job search |
 | **Recent funding** | Capital to spend | Company profile |
 | **New office** | Geographic expansion | Company locations |
-| **Executive hire** | Strategic shift, new initiatives | People search + enrichment |
+| **Executive hire** | Strategic shift, new initiatives | People search + experiences |
 | **Content engagement** | Brand awareness, research phase | Profile activity (if available) |
 
 ### Operationalizing Signals
@@ -313,8 +313,8 @@ Growing sales team = competitor scaling = competitive threat.
 | Salesforce/HubSpot Field | API Source |
 |--------------------------|------------|
 | Full Name | `profile.firstName + profile.lastName` |
-| Title | `enrichment.experiences[0].title` |
-| Company | `enrichment.experiences[0].companyName` |
+| Title | `experiences.data[0].title` |
+| Company | `experiences.data[0].companyName` |
 | LinkedIn URL | `linkedin.com/in/{profile.username}` |
 | Location | `profile.location.locationShortName` |
 | Years of Experience | Calculate from `experiences` |
@@ -378,6 +378,5 @@ Growing sales team = competitor scaling = competitive threat.
 
 - **[company.md](../company.md)** – company profile fields
 - **[search.md](../search.md)** – people and company search
-- **[profile.md](../profile.md)** – profile basics
-- **[profile-enrichment.md](../profile-enrichment.md)** – work history and org context
+- **[profile.md](../profile.md)** – profile basics + work history
 - **[job.md](../job.md)** – job postings for hiring signal detection
