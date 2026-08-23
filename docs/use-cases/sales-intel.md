@@ -106,7 +106,7 @@ GET /profile/experiences?username=williamhgates
 **Map organizational structure:**
 - Group contacts by department
 - Identify reporting lines (if visible)
-- Note who's connected to whom (use `/profile/relationships` if available)
+- Note who's connected to whom (use `/profile/network` for connection counts)
 
 ---
 
@@ -223,7 +223,7 @@ If a company is hiring data engineers → they may need data infrastructure tool
 
 Identify warm introductions:
 
-1. Get your contact's connections (if API supports `/profile/relationships`)
+1. Get your contact's connection count (via `/profile/network`)
 2. Cross-reference with target account decision-makers
 3. Ask for introductions to shared connections
 

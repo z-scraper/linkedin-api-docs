@@ -291,7 +291,7 @@ Get a profile's projects and contributions to showcase hands-on work beyond the 
 
 ---
 
-## `GET /publications`
+## `GET /profile/publications`
 
 Get publications and research papers to identify thought leaders and subject-matter experts.
 
@@ -313,7 +313,7 @@ Get publications and research papers to identify thought leaders and subject-mat
 
 ---
 
-## `GET /patents`
+## `GET /profile/patents`
 
 Get a profile's patents and intellectual property to find innovators and assess technical depth.
 
@@ -336,7 +336,7 @@ Get a profile's patents and intellectual property to find innovators and assess 
 
 ---
 
-## `GET /honors`
+## `GET /profile/honors`
 
 Get honors, awards, and achievements to surface top performers and high-achieving candidates.
 
@@ -358,7 +358,7 @@ Get honors, awards, and achievements to surface top performers and high-achievin
 
 ---
 
-## `GET /volunteers`
+## `GET /profile/volunteers`
 
 Get volunteer experience and causes to understand values and community involvement.
 
@@ -381,7 +381,7 @@ Get volunteer experience and causes to understand values and community involveme
 
 ---
 
-## `GET /organizations`
+## `GET /profile/organizations`
 
 Get a profile's organizations and positions held to understand memberships and leadership roles.
 
@@ -403,7 +403,7 @@ Get a profile's organizations and positions held to understand memberships and l
 
 ---
 
-## `GET /courses`
+## `GET /profile/courses`
 
 Get courses and certifications to understand a profile's ongoing learning and upskilling.
 
@@ -424,7 +424,7 @@ Get courses and certifications to understand a profile's ongoing learning and up
 
 ---
 
-## `GET /test-scores`
+## `GET /profile/test-scores`
 
 Get test scores (TOEFL, IELTS, GRE, etc.) to verify language and academic qualifications.
 
